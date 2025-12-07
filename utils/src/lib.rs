@@ -13,6 +13,9 @@ pub mod sparse_grid;
 mod regex_helper;
 pub use regex_helper::*;
 
+mod one_or_two;
+pub use one_or_two::*;
+
 pub trait EvenMoreItertools: Iterator {
     fn sum_usize<I>(self) -> usize
     where
