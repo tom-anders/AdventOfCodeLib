@@ -17,7 +17,10 @@ url="https://adventofcode.com/${AOCYEAR:-2026}/day/${day}"
 if [[ ! -d $day_package ]]; then
     cargo new $day_package --bin
 
+    sed -i '/^\[dependencies\]$/d' $day_package/Cargo.toml
     cat << EOF >> $day_package/Cargo.toml
+
+[dependencies]
 aoc_derive.path = '../aoc_lib/aoc_derive'
 utils.path = '../aoc_lib/utils'
 derive_more.workspace = true
