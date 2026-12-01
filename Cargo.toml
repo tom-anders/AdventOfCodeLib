@@ -1,3 +1,5 @@
+[workspace.lints]
+
 [workspace]
 resolver = "2"
 members = [
