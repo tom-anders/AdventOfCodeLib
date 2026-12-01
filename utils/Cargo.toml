@@ -10,15 +10,15 @@ edition = "2021"
 workspace = true
 
 [dependencies]
-derive_more = { version = "2.0.1", features = ["full"] }
-itertools = "0.12.0"
-num = "0.4.1"
-parse-display = "0.8.2"
-priority-queue = "1.3.2"
-regex = {version = "1.10.2", features = ["pattern"]}
-lazy-regex = "3.1.0"
+derive_more = { version = "2.1.1", features = ["full"] }
+itertools = "0.15.0"
+num = "0.4.3"
+parse-display = "0.11.0"
+priority-queue = "2.7.0"
+regex = {version = "1.13.2", features = ["pattern"]}
+lazy-regex = "3.6.2"
 
 [dev-dependencies]
-pretty_assertions = "1.4.0"
+pretty_assertions = "1.4.1"
 
 aoc_derive.path = "../aoc_derive"
