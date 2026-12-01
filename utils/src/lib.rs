@@ -1,4 +1,7 @@
-use std::{fmt::Display, str::FromStr};
+use std::{
+    fmt::{Debug, Display},
+    str::FromStr,
+};
 
 pub mod math;
 
@@ -17,71 +20,99 @@ mod one_or_two;
 pub use one_or_two::*;
 
 pub trait EvenMoreItertools: Iterator {
-    fn sum_usize<I>(self) -> usize
+    fn sum_usize(self) -> usize
     where
-        Self: Iterator<Item = I> + Sized,
-        I: TryInto<usize>,
-        <I as std::convert::TryInto<usize>>::Error: std::fmt::Debug,
+        Self: Sized,
+        Self::Item: TryInto<usize>,
+        <Self::Item as TryInto<usize>>::Error: Debug,
     {
         self.map(|i| i.try_into().unwrap()).sum()
     }
 
-    fn sum_u64<I>(self) -> u64
+    fn sum_u64(self) -> u64
     where
-        Self: Iterator<Item = I> + Sized,
-        I: TryInto<u64>,
-        <I as std::convert::TryInto<u64>>::Error: std::fmt::Debug,
+        Self: Sized,
+        Self::Item: TryInto<u64>,
+        <Self::Item as TryInto<u64>>::Error: Debug,
     {
         self.map(|i| i.try_into().unwrap()).sum()
     }
 
-    fn sum_i64<I>(self) -> i64
+    fn sum_i64(self) -> i64
     where
-        Self: Iterator<Item = I> + Sized,
-        I: TryInto<i64>,
-        <I as std::convert::TryInto<i64>>::Error: std::fmt::Debug,
+        Self: Sized,
+        Self::Item: TryInto<i64>,
+        <Self::Item as TryInto<i64>>::Error: Debug,
     {
         self.map(|i| i.try_into().unwrap()).sum()
     }
 
-    fn fold_chars_to_number<I>(self) -> u32
+    fn product_usize(self) -> usize
     where
-        Self: DoubleEndedIterator<Item = I> + Sized,
-        I: std::fmt::Display,
-        char: std::convert::From<I>,
+        Self: Sized,
+        Self::Item: TryInto<usize>,
+        <Self::Item as TryInto<usize>>::Error: Debug,
+    {
+        self.map(|i| i.try_into().unwrap()).product()
+    }
+
+    fn product_u64(self) -> u64
+    where
+        Self: Sized,
+        Self::Item: TryInto<u64>,
+        <Self::Item as TryInto<u64>>::Error: Debug,
+    {
+        self.map(|i| i.try_into().unwrap()).product()
+    }
+
+    fn product_i64(self) -> i64
+    where
+        Self: Sized,
+        Self::Item: TryInto<i64>,
+        <Self::Item as TryInto<i64>>::Error: Debug,
+    {
+        self.map(|i| i.try_into().unwrap()).product()
+    }
+
+    fn fold_chars_to_number(self) -> u32
+    where
+        Self: DoubleEndedIterator + Sized,
+        char: From<Self::Item>,
     {
         self.rev()
-            .flat_map(|c| char::from(c).to_digit(10))
+            .filter_map(|c| char::from(c).to_digit(10))
             .enumerate()
             .map(|(i, n)| n * 10_u32.pow(i as u32))
             .sum()
     }
 
-    fn fold_digits_to_number<N, I>(self) -> N
+    // N is the return type and can't be inferred from the item type, so it stays generic.
+    fn fold_digits_to_number<N>(self) -> N
     where
-        Self: Iterator<Item = I> + Sized,
+        Self: Sized,
+        Self::Item: Display,
         N: FromStr,
-        <N as std::str::FromStr>::Err: std::fmt::Debug,
-        I: std::fmt::Display,
+        N::Err: Debug,
     {
         self.map(|i| i.to_string()).collect::<String>().parse().unwrap()
     }
 
-    fn fold_digits_to_u64<I>(self) -> u64
+    fn fold_digits_to_u64(self) -> u64
     where
-        Self: Iterator<Item = I> + Sized,
-        I: std::fmt::Display,
+        Self: Sized,
+        Self::Item: Display,
     {
         self.fold_digits_to_number()
     }
 
-    fn skip_nth<I>(self, skip: usize) -> impl Iterator<Item = I>
+    fn skip_nth(self, skip: usize) -> impl Iterator<Item = Self::Item>
     where
-        Self: Iterator<Item = I> + Sized,
+        Self: Sized,
     {
         self.enumerate().filter_map(move |(i, x)| (i != skip).then_some(x))
     }
 
+    // A and B come from the tuple item type, so they stay generic here.
     fn unzip_vec<A, B>(self) -> (Vec<A>, Vec<B>)
     where
         Self: Sized + Iterator<Item = (A, B)>,
