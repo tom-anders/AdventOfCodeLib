@@ -107,7 +107,7 @@ impl Solution {
         if let Some(solution_to_copy) = solution_to_copy {
             std::process::Command::new("bash")
                 .arg("-c")
-                .arg(format!("echo {} | xclip -r -selection clipboard", solution_to_copy))
+                .arg(format!("echo {} | wl-copy -n", solution_to_copy))
                 .spawn()
                 .expect("Failed to copy solution to clipboard")
                 .wait()
