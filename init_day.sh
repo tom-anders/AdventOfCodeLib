@@ -67,8 +67,8 @@ EOF
 fi
 
 
-i3-msg "workspace 5; exec firefox $url"
+swaymsg "workspace 5; exec firefox $url"
 sleep 0.1
-i3-msg "workspace 1"
+swaymsg "workspace 1"
 
 nvim -c "lua require'aoc'.init($day, '$impl', '$input')"
