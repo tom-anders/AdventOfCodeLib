@@ -38,63 +38,49 @@ M.init = function(day, impl, input)
   -- Debug target under cursor
   vim.keymap.set('n', '<leader>dd', function() build_and_then(function() vim.cmd('RustLsp debug') end) end)
 
-  local overseer = require 'overseer'
-  overseer.register_template {
-    name = "solve",
-    builder = function(params)
-      local args = {
-        "run",
-        '--package', 'day' .. day,
-        "--", params.input
-      }
-      if params.release then
-        table.insert(args, 2, "--release")
-      end
+  local Terminal = require("toggleterm.terminal").Terminal
 
-      return {
-        cmd = { 'cargo' },
-        args = args,
-        strategy = {
-          'toggleterm',
-          use_shell = true, -- Needed for xclip to work correctly
-          direction = 'horizontal',
-          auto_scroll = true,
-          on_create = function()
-            vim.keymap.set('n', 'q', ':q<CR>', { buffer = true, silent = true })
-            -- Open in new tab
-            vim.keymap.set('n', 't', '<C-w>T<CR>', { buffer = true })
-            -- https://github.com/stevearc/overseer.nvim/issues/186
-            vim.cmd("stopinsert")
-          end,
-        },
-      }
-    end,
-    params = {
-      input = {
-        type = "string",
-      },
-      release = {
-        type = "boolean",
-        default = false,
-        optional = true,
-      }
-    },
-  }
-  overseer.add_template_hook({ name = "solve" }, function(task_defn, util)
-    util.remove_component(task_defn, "on_output_quickfix")
-  end)
-
-  function save_and_solve(params)
+  local solve_term
+  local function solve(params)
     vim.cmd 'wa'
-    overseer.run_template({ name = "solve", params = params })
+
+    -- kill the previous run so reruns don't pile up
+    if solve_term then
+      solve_term:shutdown()
+    end
+
+    local cmd = string.format("cargo run %s--package day%d -- %s",
+      params.release and "--release " or "", day, vim.fn.shellescape(params.input))
+
+    solve_term = Terminal:new({
+      cmd = cmd,
+      direction = "horizontal",
+      close_on_exit = false,
+      on_open = function(term)
+        vim.cmd("stopinsert")
+        vim.keymap.set("n", "q", "<cmd>close<CR>", { buffer = term.bufnr, silent = true })
+        vim.keymap.set("n", "t", "<C-w>T", { buffer = term.bufnr })
+      end,
+      on_stdout = function(term, _, _, _)
+        -- keep following the output
+        if term:is_open() and vim.api.nvim_win_is_valid(term.window) then
+          local last = vim.api.nvim_buf_line_count(term.bufnr)
+          vim.api.nvim_win_set_cursor(term.window, { last, 0 })
+        end
+      end,
+    })
+    solve_term:open()
   end
 
-  vim.keymap.set('n', '<leader>a', function() save_and_solve({ input = input }) end)
+  for _, k in ipairs({ "aa", "ab", "aC", "ac", "ad", "af", "am", "ar" }) do
+    pcall(vim.keymap.del, "n", "<leader>" .. k)
+  end
+  vim.keymap.set('n', '<leader>a', function() solve({ input = input }) end)
 
   vim.keymap.del('n', '<leader>or')
   vim.keymap.del('n', '<leader>ot')
 
-  vim.keymap.set('n', '<leader>o', function() save_and_solve({ input = input, release = true }) end)
+  vim.keymap.set('n', '<leader>o', function() solve({ input = input, release = true }) end)
 
   vim.keymap.set('n', '<leader>ca', function()
     vim.cmd(string.format(":!cargo add %s --package day%d", vim.fn.input("package(s) to add: "), day))
