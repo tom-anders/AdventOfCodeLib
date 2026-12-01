@@ -62,7 +62,7 @@ EOF
 
     session=$(cat .session)
     mkdir -p inputs
-    curl "$url/input" -H "Cookie: session=$session" > $input
+    curl "$url/input" -A 'https://github.com/tom-anders/AdventOfCodeLib' -H "Cookie: session=$session" > $input
     touch $example
 fi
 
