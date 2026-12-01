@@ -37,9 +37,11 @@ EOF
 
     cat << EOF > $impl
 use aoc_derive::aoc_main;
+#[allow(unused_imports)]
+use lazy_regex::regex;
+#[allow(unused_imports)]
 use utils::ParseInput;
 use utils::*;
-use lazy_regex::regex;
 
 #[aoc_main]
 fn solve(input: Input) -> impl Into<Solution> {
