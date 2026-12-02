@@ -72,7 +72,7 @@ EOF
 fi
 
 
-swaymsg "workspace 5; exec firefox $url"
+swaymsg "workspace '5 - mail'; exec firefox $url"
 sleep 0.1
 swaymsg "workspace 1"
 
