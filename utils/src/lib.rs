@@ -166,7 +166,7 @@ macro_rules! impl_part_solution {
 }
 impl_part_solution!(i8, i16, i32, i64, isize, u8, u16, u32, u64, usize, String, &str);
 
-impl PartSolution for () {
+impl PartSolution for ! {
     fn as_part_solution(&self) -> Option<String> {
         None
     }
