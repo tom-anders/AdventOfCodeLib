@@ -112,6 +112,32 @@ pub trait EvenMoreItertools: Iterator {
         self.enumerate().filter_map(move |(i, x)| (i != skip).then_some(x))
     }
 
+    fn filter_count<P>(self, predicate: P) -> usize
+    where
+        Self: Sized,
+        P: FnMut(&Self::Item) -> bool,
+    {
+        self.filter(predicate).count()
+    }
+
+    fn map_sum<B, F>(self, f: F) -> B
+    where
+        Self: Sized,
+        F: FnMut(Self::Item) -> B,
+        B: std::iter::Sum<B>,
+    {
+        self.map(f).sum()
+    }
+
+    fn map_product<B, F>(self, f: F) -> B
+    where
+        Self: Sized,
+        F: FnMut(Self::Item) -> B,
+        B: std::iter::Product<B>,
+    {
+        self.map(f).product()
+    }
+
     // A and B come from the tuple item type, so they stay generic here.
     fn unzip_vec<A, B>(self) -> (Vec<A>, Vec<B>)
     where
@@ -239,6 +265,8 @@ macro_rules! assert_part2 {
 
 #[cfg(test)]
 mod tests {
+    use num::Integer;
+
     use super::*;
     use std::collections::{HashMap, HashSet};
 
@@ -247,6 +275,13 @@ mod tests {
         assert_eq!(123, [1, 2, 3].into_iter().fold_digits_to_number());
         assert_eq!(123, ["1", "2", "3"].into_iter().fold_digits_to_number());
         assert_eq!(123, ['x', '1', '2', '3', ' '].into_iter().fold_chars_to_number());
+    }
+
+    #[test]
+    fn shorthands() {
+        assert_eq!(2, [1, 2, 3, 4, 5].into_iter().filter_count(|n| n.is_even()));
+        assert_eq!(30, [1, 2, 3, 4, 5].into_iter().map_sum(|n| 2 * n));
+        assert_eq!(48, [1, 2, 3].into_iter().map_product(|n| 2 * n));
     }
 
     #[test]
