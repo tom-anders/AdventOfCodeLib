@@ -5,6 +5,21 @@ over to the next year's repository. Now I finally took the time to move it to it
 
 ## How to use this repository
 
+### Editor Setup
+
+The `aoc_main` macro can break code completion under some circumstances, so add the following to your rust-analyzer settings:
+
+```
+['rust-analyzer'] = {
+    procMacro = {
+      ignored = { aoc_derive = { "aoc_main" } },
+    },
+    diagnostics = {
+      disabled = { "proc-macro-disabled" },
+    },
+  },
+```
+
 ### Project layout
 
 If you just want to use the utilities (such as parsing, graph stuff, etc.), add this repository as a submodule and add
