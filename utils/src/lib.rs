@@ -97,6 +97,14 @@ pub trait EvenMoreItertools: Iterator {
         self.map(|i| i.to_string()).collect::<String>().parse().unwrap()
     }
 
+    fn collect_string(self) -> String
+    where
+        Self: Sized,
+        String: FromIterator<Self::Item>,
+    {
+        self.collect()
+    }
+
     fn fold_digits_to_u64(self) -> u64
     where
         Self: Sized,
