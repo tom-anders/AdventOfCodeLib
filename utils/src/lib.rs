@@ -86,7 +86,6 @@ pub trait EvenMoreItertools: Iterator {
             .sum()
     }
 
-    // N is the return type and can't be inferred from the item type, so it stays generic.
     fn fold_digits_to_number<N>(self) -> N
     where
         Self: Sized,
@@ -146,7 +145,6 @@ pub trait EvenMoreItertools: Iterator {
         self.map(f).product()
     }
 
-    // A and B come from the tuple item type, so they stay generic here.
     fn unzip_vec<A, B>(self) -> (Vec<A>, Vec<B>)
     where
         Self: Sized + Iterator<Item = (A, B)>,
