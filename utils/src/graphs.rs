@@ -22,6 +22,7 @@ pub trait UnweightedGraph {
 pub struct BfsResult<N: Node> {
     pub distance: Option<usize>,
     pub visited: HashMap<N, usize>,
+    pub path: Option<Vec<N>>,
 }
 
 pub fn bfs<N: Node>(
@@ -56,26 +57,36 @@ fn bfs_impl<N: Node>(
     let start = start.into();
 
     let mut distance = 0;
-    let mut visited = HashMap::new();
-
-    let mut next = HashSet::new();
-    next.insert(start);
+    let mut visited = HashMap::from([(start.clone(), 0)]);
+    let mut prev = HashMap::<N, N>::new();
+    let mut next = vec![start];
 
     loop {
         if next.is_empty() {
-            return BfsResult { distance: None, visited };
+            return BfsResult { distance: None, visited, path: None };
         }
-        let mut neighbors = HashSet::new();
+        let mut neighbors = vec![];
         for node in next {
-            visited.insert(node.clone(), distance);
-
             if reached_target(&node) {
-                return BfsResult { distance: Some(distance), visited };
+                let mut path = vec![node.clone()];
+                let mut curr = node.clone();
+                while let Some(p) = prev.get(&curr) {
+                    path.push(p.clone());
+                    curr = p.clone()
+                }
+                path.reverse();
+                return BfsResult { distance: Some(distance), visited, path: Some(path) };
             }
 
-            neighbors.extend(graph.neighbors(&node));
+            for n in graph.neighbors(&node) {
+                if let std::collections::hash_map::Entry::Vacant(entry) = visited.entry(n.clone()) {
+                    entry.insert(distance + 1);
+                    prev.insert(n.clone(), node.clone());
+                    neighbors.push(n);
+                }
+            }
         }
-        next = neighbors.into_iter().filter(|n| !visited.contains_key(n)).collect();
+        next = neighbors;
         distance += 1;
     }
 }
@@ -258,24 +269,17 @@ mod tests {
         assert_eq!(bfs(&grid, (0, 0), (2, 2)).distance, None);
         assert_eq!(bfs(&grid, (0, 0), (0, 0)).distance, Some(0));
 
-        assert_eq!(
-            bfs(&grid, (0, 0), (2, 3)),
-            BfsResult {
-                distance: Some(4),
-                visited: [
-                    ((0, 0), 0),
-                    ((0, 1), 1),
-                    ((1, 1), 1),
-                    ((0, 2), 2),
-                    ((0, 3), 3),
-                    ((1, 3), 3),
-                    ((2, 3), 4)
-                ]
-                .into_iter()
-                .map(|(pos, distance)| (Vec2D::from(pos), distance))
-                .collect(),
-            }
-        );
+        {
+            let res = bfs(&grid, (0, 0), (2, 3));
+            assert_eq!(res.distance, Some(4));
+            assert_eq!(
+                res.path.unwrap(),
+                [(0, 0), (1, 1), (0, 2), (1, 3), (2, 3)]
+                    .into_iter()
+                    .map(Vec2D::from)
+                    .collect::<Vec<_>>()
+            );
+        }
     }
 
     #[test]
