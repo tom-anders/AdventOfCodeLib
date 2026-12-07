@@ -135,6 +135,14 @@ where
     }
 }
 
+impl std::ops::Neg for Vec2D {
+    type Output = Vec2D;
+
+    fn neg(self) -> Self::Output {
+        Vec2D::new(-self.x, -self.y)
+    }
+}
+
 // Doing this generically violates Rust's orphan rules.
 // https://users.rust-lang.org/t/left-multiplication-for-custom-template-type/70882
 macro_rules! impl_left_mul {
